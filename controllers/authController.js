@@ -25,20 +25,20 @@ const login = async (req, res) => {
 
 const signup = async (req, res) => {
   try {
-    const { name, email, password, role } = req.body;
+    const { name, email, password, role, designation } = req.body;
 
     const existingUser = await User.findOne({ email });
     if (existingUser) return res.status(409).json({ success: false, error: "Email already registered" });
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const user = await User.create({ name, email, password: hashedPassword, role });
+    const user = await User.create({ name, email, password: hashedPassword, role, designation });
 
     const token = jwt.sign({ _id: user._id }, process.env.JWT_SECRET, { expiresIn: "10d" });
 
     return res.status(201).json({
       success: true,
       token,
-      user: { _id: user._id, name: user.name, email: user.email,  role: user.role },
+      user: { _id: user._id, name: user.name, email: user.email,  role: user.role, designation: user.designation },
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
